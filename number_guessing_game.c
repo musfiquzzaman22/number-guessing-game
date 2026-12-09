@@ -15,7 +15,7 @@
 
 int main(void)
 {
-    int secret, guess;
+    int secret, guess, attempts = 0;
 
     /* Seed the random number generator */
     srand((unsigned int)time(NULL));
@@ -33,6 +33,7 @@ int main(void)
             printf("Please enter a valid number.\n");
             return 1;
         }
+        attempts++;
 
         if (guess > secret) {
             printf("Too high! Try a smaller number.\n\n");
@@ -41,6 +42,6 @@ int main(void)
         }
     } while (guess != secret);
 
-    printf("Congratulations! You guessed the number.\n");
+    printf("Congratulations! You guessed it in %d attempts.\n", attempts);
     return 0;
 }
