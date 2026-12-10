@@ -5,6 +5,10 @@
  * guess it. After every guess the game tells whether the
  * hidden number is higher or lower.
  *
+ * Features so far:
+ *  - Three difficulty levels (Easy / Medium / Hard)
+ *  - Limited attempts on Medium and Hard
+ *
  * Author: Md. Musfiquzzaman
  */
 
@@ -13,18 +17,25 @@
 #include <time.h>
 
 /*
- * Play one round. The secret number is between 1 and
- * max_number. Returns the number of attempts used.
+ * Play one round.
+ * max_number   : the secret number is between 1 and max_number
+ * max_attempts : attempt limit, or 0 for unlimited
+ * Returns the number of attempts used, or -1 if the player
+ * runs out of attempts.
  */
-int play_round(int max_number)
+int play_round(int max_number, int max_attempts)
 {
     int secret = rand() % max_number + 1;
     int guess, attempts = 0;
 
     printf("\nI have picked a number between 1 and %d.\n", max_number);
+    if (max_attempts > 0)
+        printf("You have %d attempts. Good luck!\n", max_attempts);
+    else
+        printf("Unlimited attempts. Good luck!\n");
 
     while (1) {
-        printf("Enter your guess: ");
+        printf("\nEnter your guess: ");
         if (scanf("%d", &guess) != 1) {
             int c;
             printf("Please enter a valid number.\n");
@@ -36,18 +47,27 @@ int play_round(int max_number)
         attempts++;
 
         if (guess > secret) {
-            printf("Too high! Try a smaller number.\n\n");
+            printf("Too high! Try a smaller number.\n");
         } else if (guess < secret) {
-            printf("Too low! Try a bigger number.\n\n");
+            printf("Too low! Try a bigger number.\n");
         } else {
-            printf("Congratulations! You guessed it in %d attempts.\n", attempts);
+            printf("\nCongratulations! You guessed it in %d attempts.\n", attempts);
             return attempts;
         }
+
+        if (max_attempts > 0 && attempts >= max_attempts) {
+            printf("\nNo attempts left! The number was %d.\n", secret);
+            return -1;
+        }
+        if (max_attempts > 0)
+            printf("Attempts left: %d\n", max_attempts - attempts);
     }
 }
 
 int main(void)
 {
+    int choice;
+
     /* Seed the random number generator */
     srand((unsigned int)time(NULL));
 
@@ -55,6 +75,26 @@ int main(void)
     printf("      NUMBER GUESSING GAME\n");
     printf("=====================================\n");
 
-    play_round(100);
+    printf("\nChoose a difficulty level:\n");
+    printf("  1. Easy   (1-50,  unlimited attempts)\n");
+    printf("  2. Medium (1-100, 10 attempts)\n");
+    printf("  3. Hard   (1-500, 10 attempts)\n");
+    printf("Enter your choice: ");
+
+    if (scanf("%d", &choice) != 1) {
+        printf("Please enter a valid number.\n");
+        return 1;
+    }
+
+    if (choice == 1)
+        play_round(50, 0);
+    else if (choice == 2)
+        play_round(100, 10);
+    else if (choice == 3)
+        play_round(500, 10);
+    else
+        printf("Invalid choice. Please pick 1, 2 or 3.\n");
+
+    printf("Thanks for playing!\n");
     return 0;
 }
