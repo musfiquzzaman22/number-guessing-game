@@ -5,9 +5,11 @@
  * guess it. After every guess the game tells whether the
  * hidden number is higher or lower.
  *
- * Features so far:
+ * Features:
  *  - Three difficulty levels (Easy / Medium / Hard)
  *  - Limited attempts on Medium and Hard
+ *  - Play-again option
+ *  - Best score tracking (fewest attempts)
  *
  * Author: Md. Musfiquzzaman
  */
@@ -66,7 +68,8 @@ int play_round(int max_number, int max_attempts)
 
 int main(void)
 {
-    int choice;
+    int choice, best = 0;
+    char again;
 
     /* Seed the random number generator */
     srand((unsigned int)time(NULL));
@@ -75,26 +78,41 @@ int main(void)
     printf("      NUMBER GUESSING GAME\n");
     printf("=====================================\n");
 
-    printf("\nChoose a difficulty level:\n");
-    printf("  1. Easy   (1-50,  unlimited attempts)\n");
-    printf("  2. Medium (1-100, 10 attempts)\n");
-    printf("  3. Hard   (1-500, 10 attempts)\n");
-    printf("Enter your choice: ");
+    do {
+        int result = -2;
 
-    if (scanf("%d", &choice) != 1) {
-        printf("Please enter a valid number.\n");
-        return 1;
-    }
+        printf("\nChoose a difficulty level:\n");
+        printf("  1. Easy   (1-50,  unlimited attempts)\n");
+        printf("  2. Medium (1-100, 10 attempts)\n");
+        printf("  3. Hard   (1-500, 10 attempts)\n");
+        printf("Enter your choice: ");
 
-    if (choice == 1)
-        play_round(50, 0);
-    else if (choice == 2)
-        play_round(100, 10);
-    else if (choice == 3)
-        play_round(500, 10);
-    else
-        printf("Invalid choice. Please pick 1, 2 or 3.\n");
+        if (scanf("%d", &choice) != 1) {
+            printf("Please enter a valid number.\n");
+            return 1;
+        }
 
+        if (choice == 1)
+            result = play_round(50, 0);
+        else if (choice == 2)
+            result = play_round(100, 10);
+        else if (choice == 3)
+            result = play_round(500, 10);
+        else
+            printf("Invalid choice. Please pick 1, 2 or 3.\n");
+
+        if (result > 0 && (best == 0 || result < best)) {
+            best = result;
+            printf("New best score: %d attempts!\n", best);
+        }
+
+        printf("\nDo you want to play again? (y/n): ");
+        if (scanf(" %c", &again) != 1)
+            again = 'n';
+    } while (again == 'y' || again == 'Y');
+
+    if (best > 0)
+        printf("\nYour best score today: %d attempts.\n", best);
     printf("Thanks for playing!\n");
     return 0;
 }
