@@ -1,10 +1,9 @@
 /*
  * Number Guessing Game
  * --------------------
- * The computer picks a random number between 1 and 100.
- * The player keeps guessing until they find it.
- * After every guess the game tells whether the hidden
- * number is higher or lower.
+ * The computer picks a random number and the player has to
+ * guess it. After every guess the game tells whether the
+ * hidden number is higher or lower.
  *
  * Author: Md. Musfiquzzaman
  */
@@ -13,25 +12,26 @@
 #include <stdlib.h>
 #include <time.h>
 
-int main(void)
+/*
+ * Play one round. The secret number is between 1 and
+ * max_number. Returns the number of attempts used.
+ */
+int play_round(int max_number)
 {
-    int secret, guess, attempts = 0;
+    int secret = rand() % max_number + 1;
+    int guess, attempts = 0;
 
-    /* Seed the random number generator */
-    srand((unsigned int)time(NULL));
-    secret = rand() % 100 + 1;   /* number between 1 and 100 */
+    printf("\nI have picked a number between 1 and %d.\n", max_number);
 
-    printf("=====================================\n");
-    printf("      NUMBER GUESSING GAME\n");
-    printf("=====================================\n");
-    printf("I have picked a number between 1 and 100.\n");
-    printf("Can you guess it?\n\n");
-
-    do {
+    while (1) {
         printf("Enter your guess: ");
         if (scanf("%d", &guess) != 1) {
+            int c;
             printf("Please enter a valid number.\n");
-            return 1;
+            while ((c = getchar()) != '\n' && c != EOF) {
+                /* clear the bad input */
+            }
+            continue;
         }
         attempts++;
 
@@ -39,9 +39,22 @@ int main(void)
             printf("Too high! Try a smaller number.\n\n");
         } else if (guess < secret) {
             printf("Too low! Try a bigger number.\n\n");
+        } else {
+            printf("Congratulations! You guessed it in %d attempts.\n", attempts);
+            return attempts;
         }
-    } while (guess != secret);
+    }
+}
 
-    printf("Congratulations! You guessed it in %d attempts.\n", attempts);
+int main(void)
+{
+    /* Seed the random number generator */
+    srand((unsigned int)time(NULL));
+
+    printf("=====================================\n");
+    printf("      NUMBER GUESSING GAME\n");
+    printf("=====================================\n");
+
+    play_round(100);
     return 0;
 }
